@@ -17,9 +17,21 @@ if [[ ! -f "$SCOPE_FILE" ]]; then
   echo "ERROR: scope file '$SCOPE_FILE' not found. Copy scope.example.txt to scope.txt first." >&2
   exit 1
 fi
-for t in subfinder dnsx httpx katana nuclei; do
-  command -v "$t" >/dev/null 2>&1 || { echo "ERROR: '$t' not on PATH. Run ./install.sh" >&2; exit 1; }
-done
+# Resolve each tool directly from Go's bin dir first, so we never pick up a
+# same-named binary from PATH (e.g. the Python 'httpx' library shadowing ours).
+GOBIN="$(go env GOPATH 2>/dev/null)/bin"
+declare -A TOOL
+resolve_tool() {
+  local name="$1"
+  if [[ -n "$GOBIN" ]]; then
+    if [[ -x "$GOBIN/$name" ]];     then echo "$GOBIN/$name";     return; fi
+    if [[ -x "$GOBIN/$name.exe" ]]; then echo "$GOBIN/$name.exe"; return; fi
+  fi
+  if command -v "$name" >/dev/null 2>&1; then command -v "$name"; return; fi
+  echo "ERROR: '$name' not found. Run ./install.sh" >&2; exit 1
+}
+for t in subfinder dnsx httpx katana nuclei; do TOOL[$t]="$(resolve_tool "$t")"; done
+echo "==> Using httpx: ${TOOL[httpx]}"
 
 # Normalize scope: strip comments/blank lines/whitespace, lowercase.
 mapfile -t ROOTS < <(grep -vE '^\s*#' "$SCOPE_FILE" | tr -d '\r' | awk '{$1=$1};1' | grep -v '^$' | tr 'A-Z' 'a-z')
@@ -53,7 +65,7 @@ in_scope() {
 echo "==> [1/5] subfinder (passive subdomain enum)"
 : > "$RUN/subs-raw.txt"
 for root in "${ROOTS[@]}"; do
-  subfinder -silent -d "$root" >> "$RUN/subs-raw.txt" || true
+  "${TOOL[subfinder]}" -silent -d "$root" >> "$RUN/subs-raw.txt" || true
 done
 # always include the roots themselves
 printf '%s\n' "${ROOTS[@]}" >> "$RUN/subs-raw.txt"
@@ -68,22 +80,22 @@ if [[ "$KEPT" -eq 0 ]]; then echo "    nothing in scope; stopping."; exit 0; fi
 
 # ---- 3. resolve ------------------------------------------------------------
 echo "==> [3/5] dnsx (resolving live DNS)"
-dnsx -silent -l "$RUN/subs-inscope.txt" -o "$RUN/resolved.txt" || true
+"${TOOL[dnsx]}" -silent -l "$RUN/subs-inscope.txt" -o "$RUN/resolved.txt" || true
 
 # ---- 4. probe + crawl ------------------------------------------------------
 echo "==> [4/5] httpx (probing live web services)"
-httpx -silent -l "$RUN/resolved.txt" \
+"${TOOL[httpx]}" -silent -l "$RUN/resolved.txt" \
       -title -tech-detect -status-code -no-color \
       -o "$RUN/httpx.txt" || true
 # extract bare URLs for crawling/scanning
 awk '{print $1}' "$RUN/httpx.txt" | sort -u > "$RUN/live-urls.txt"
 
 echo "==> [4b] katana (crawling for endpoints)"
-katana -silent -list "$RUN/live-urls.txt" -d 2 -jc -o "$RUN/endpoints.txt" || true
+"${TOOL[katana]}" -silent -list "$RUN/live-urls.txt" -d 2 -jc -o "$RUN/endpoints.txt" || true
 
 # ---- 5. scan ---------------------------------------------------------------
 echo "==> [5/5] nuclei (vulnerability scan)"
-nuclei -silent -l "$RUN/live-urls.txt" \
+"${TOOL[nuclei]}" -silent -l "$RUN/live-urls.txt" \
        -config "$NUCLEI_CONFIG" \
        -o "$RUN/nuclei-findings.txt" \
        -je "$RUN/nuclei-findings.json" || true
