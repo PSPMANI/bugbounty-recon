@@ -1,0 +1,27 @@
+# nuclei configuration — conservative defaults for authorized bug-bounty work.
+# Passed to the pipeline via -config. Tune rate limits to the program's rules.
+
+# --- Rate limiting (be a good guest; avoid DoS-ing the target) ---
+rate-limit: 150          # max requests per second across all hosts
+bulk-size: 25            # hosts scanned in parallel
+concurrency: 25          # templates run in parallel per host
+timeout: 10              # per-request timeout (seconds)
+retries: 1
+
+# --- Severity filter: skip pure-info noise by default ---
+# Remove "info" from exclusions if you want everything.
+severity:
+  - low
+  - medium
+  - high
+  - critical
+
+# --- Safety: never run intrusive/destructive templates automatically ---
+exclude-tags:
+  - dos
+  - fuzz
+  - intrusive
+
+# --- Output ---
+no-color: false
+stats: true

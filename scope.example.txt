@@ -1,0 +1,15 @@
+# Authorized scope — one root domain per line.
+# Copy this file to scope.txt and replace with YOUR authorized targets.
+#
+# Rules:
+#   - Lines starting with # are comments.
+#   - List only ROOT domains you are explicitly authorized to test
+#     (from the bug-bounty program's in-scope list, or your own assets).
+#   - The scope guard keeps only hosts that END WITH one of these,
+#     so "example.com" matches app.example.com, api.example.com, etc.
+#   - Do NOT list a domain you merely *think* is related. If the program
+#     page does not name it, it is out of scope.
+#
+# Example (replace these):
+# example.com
+# example-staging.com

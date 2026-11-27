@@ -1,0 +1,16 @@
+# Engagement output — never commit scan results or target data
+output/
+*.log
+
+# Your real scope file (keep only the example in git)
+scope.txt
+
+# Tool caches / binaries
+bin/
+*.tmp
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
