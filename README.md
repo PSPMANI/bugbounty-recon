@@ -4,6 +4,8 @@ A reusable reconnaissance and vulnerability-scanning pipeline for **authorized**
 
 > ⚠️ **Authorized testing only.** Scanning systems you do not own or do not have explicit written permission to test is illegal in most jurisdictions (e.g. the US CFAA, India's IT Act s.43/66). A public bug-bounty program's policy page *is* that permission — but only for the assets it lists as in-scope. Read [`docs/AUTHORIZATION.md`](docs/AUTHORIZATION.md) before your first run.
 
+> 🧭 **New to bug bounty?** Start with [`GETTING-STARTED.md`](GETTING-STARTED.md) — an honest, phase-by-phase roadmap from zero to your first submitted report.
+
 ## What it does
 
 ```
@@ -70,6 +72,7 @@ Passive enumeration tools return *related* hosts, not just in-scope ones — acq
 | `scope.example.txt` | Template scope file (copy to `scope.txt`) |
 | `config/nuclei-config.yaml` | Rate limits + severity defaults for nuclei |
 | `templates/report-template.md` | Manual report template for hand-found bugs |
+| `GETTING-STARTED.md` | Beginner roadmap: zero → first report |
 | `docs/WORKFLOW.md` | The methodology, stage by stage |
 | `docs/SUBMISSION.md` | End-to-end: finding → report → submission |
 | `docs/AUTHORIZATION.md` | Legal checklist — read before scanning |
